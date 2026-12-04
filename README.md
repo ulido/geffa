@@ -25,7 +25,11 @@ gff = GffFile("annotations.gff", fasta_file="file.fasta")
 The [`SequenceRegion`][geffa.geffa.SequenceRegion] object can be used to access information and GFF nodes on the sequence region / contig level. All sequence regions of a GFF file are stored within the [GffFile.sequence_regions][geffa.geffa.GffFile] structure:
 ```python
 for sequence_region in gff.sequence_regions.values():
-    gene_features = [feature for feature in sequence_region.node_registry.values() if feature.type == 'gene']
+    gene_features = [
+        feature
+        for feature in sequence_region.node_registry.values()
+        if feature.type == "gene"
+    ]
     print(sequence_region.name, len(gene_features))
 ```
 
@@ -35,14 +39,18 @@ As an example, here is how to output all UTR sequences in the GFF. This will obv
 # First write the UTR sequences into a dict
 sequences = {}
 for sequence_region in gff.sequence_regions.values():
-    for UTR in (feature for feature in sequence_region.node_registry.value() if feature.type in ['three_prime_UTR', 'five_prime_UTR']):
+    for UTR in (
+        feature
+        for feature in sequence_region.node_registry.value()
+        if feature.type in ["three_prime_UTR", "five_prime_UTR"]
+    ):
         # The returned sequence is already reverse complemented for negative strand features
         sequence = UTR.sequence
         if sequence is not None:
-            sequences[UTR.attributes['ID']] = sequence
+            sequences[UTR.attributes["ID"]] = sequence
 
 # Output the sequences into a FASTA file (we could have done this in one step, but it is more instructive like this)
-with open('UTR_sequences.fa', 'w') as output:
+with open("UTR_sequences.fa", "w") as output:
     for UTR_id, sequence in sequences.items():
         output.write(f">{UTR_id}\n{sequence}\n")
 ```
@@ -53,13 +61,17 @@ This snippet will output the amino acid sequences of all genes containing an mRN
 # First write the amino acid sequences into a dict
 aa_sequences = {}
 for sequence_region in gff.sequence_regions.values():
-    for mRNA in (feature for feature in sequence_region.node_registry.value() if feature.type == 'mRNA'):
+    for mRNA in (
+        feature
+        for feature in sequence_region.node_registry.value()
+        if feature.type == "mRNA"
+    ):
         aa_sequence = mRNA.protein_sequence()
         if aa_sequence is not None:
-            aa_sequences[mRNA.parents[0].attributes['ID']] = aa_sequence
+            aa_sequences[mRNA.parents[0].attributes["ID"]] = aa_sequence
 
 # Output the amino acid sequences into a FASTA file
-with open('aa_sequences.fa', 'w') as output:
+with open("aa_sequences.fa", "w") as output:
     for gene_id, aa_sequence in aa_sequences.items():
         output.write(f">{gene_id}\n{aa_sequence}\n")
 ```
