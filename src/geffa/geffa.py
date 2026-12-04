@@ -133,7 +133,7 @@ class Issue:
     def __str__(self) -> str:
         return (
             f'Issue with {self.node.type} {self.node.attributes["ID"]} '
-            '(line {self.node.line_nr}): {self.__message__()}'
+            f'(line {self.node.line_nr}): {self.__message__()}'
         )
 
 
@@ -150,7 +150,7 @@ class FeatureStartLeftOfSequenceRegionStart(Issue):
             f'Feature start ({self.node.start}) is to the left of the start '
             'of the containing sequence region '
             f'({self.node.sequence_region.name}: '
-            f'{self.node.sequence_region.start}'
+            f'{self.node.sequence_region.start}).'
         )
 
 
@@ -166,7 +166,7 @@ class FeatureEndRightOfSequenceRegionEnd(Issue):
         return (
             f'Feature end ({self.node.end}) is to the right of the end of '
             f'the containing sequence region ({self.node.sequence_region.name}'
-            f': {self.node.sequence_region.end}'
+            f': {self.node.sequence_region.end}).'
         )
 
 
@@ -343,7 +343,7 @@ class CodingSequenceContainsInternalStopCodons(Issue):
             CDS.end = CDS.start + 3*first_stop_index + 2
             raise RevalidationNecessary()
         else:
-            CDS.start = CDS.end - 3*first_stop_index + 1
+            CDS.start = CDS.end - 3*first_stop_index - 2
             raise RevalidationNecessary()
 
     def __message__(self):
@@ -1040,7 +1040,10 @@ class ExonNode(Node):
             raise ValueError('Phase needs to be "." for exon.')
 
         for p in self.parents:
-            if p.type not in ['mRNA', 'ncRNA', 'rRNA', 'tRNA']:
+            if p.type not in [
+                'mRNA', 'transcript', 'ncRNA', 'rRNA', 'snRNA', 'snoRNA',
+                'scRNA', 'tRNA'
+            ]:
                 raise ValueError('Exon parent needs to be an RNA')
 
     def extend_coordinates(
@@ -1134,11 +1137,19 @@ class StartCodonNode(Node):
     type: str = 'start_codon'
     toplevel: bool = False
 
+    def validate(self) -> None:
+        """Validate the start codon feature."""
+        pass
+
 
 class StopCodonNode(Node):
     """Node type describing the position of a stop codon."""
     type: str = 'stop_codon'
     toplevel: bool = False
+
+    def validate(self) -> None:
+        """Validate the stop codon feature."""
+        pass
 
 
 class SLASNode(Node):
@@ -1214,6 +1225,7 @@ class SequenceRegion:
         """
         if (not issubclass(type(name), str)) or (name == '') or (' ' in name):
             raise ValueError('Name needs to be a valid string without spaces')
+        start = start if start is not None else 1
         if end is not None and start > end:
             raise ValueError('Start needs to come before end.')
         if sequence is not None:
@@ -1221,7 +1233,7 @@ class SequenceRegion:
                 end = start + len(sequence) - 1
 
         self.name: str = name
-        self.start = start if start is not None else 1
+        self.start = start
         self.end = end
         self.sequence = Seq(sequence) if sequence is not None else None
         self.node_registry: dict[str, Node] = {}
@@ -1249,13 +1261,17 @@ class SequenceRegion:
 
     def add_node(self, node: Node) -> None:
         """Add a given node."""
+        if node.sequence_region != self:
+            raise ValueError("Node doesn't belong to this sequence region!")
         if node.attributes['ID'] in self.node_registry:
             logger.warning(
                 f'Node with ID "{node.attributes["ID"]}" already exists in '
                 'node registry! Discarding this node.'
             )
-        if node.sequence_region != self:
-            raise ValueError("Node doesn't belong to this sequence region!")
+            for p in node.parents:
+                if node in p.children:
+                    p.children.remove(node)
+            return
 
         self.node_registry[node.attributes["ID"]] = node
 
@@ -1550,12 +1566,12 @@ class GffFile:
         # things, but we only use the sequence region info)
         # This is formatted this way: "##sequence-region <name> <start> <stop>"
         for line in header_lines:
-            split: list[str] = re.split(r'\s+', line)
+            split: list[str] = re.split(r'\s+', line.strip())
             if split[0] == '##sequence-region':
                 name: str
                 start: str
                 end: str
-                name, start, end = split[1:-1]
+                name, start, end = split[1:4]
                 if name in seqregs:
                     seqreg: SequenceRegion = seqregs[name]
                     seqreg_end = (
@@ -1572,8 +1588,6 @@ class GffFile:
                             f'{seqreg.start} and end {end} vs {seqreg_end}. '
                             'Using the FASTA start and end from here on.'
                         )
-                        seqreg.start = start
-                        seqreg.end = end
                 else:
                     seqregs[split[1]] = SequenceRegion(
                         split[1], int(split[2]), int(split[3]), None)
@@ -1584,7 +1598,7 @@ class GffFile:
             # <sequence ID> <source> <type> <start> <end> <score> <strand> <phase> <attributes>. # noqa: E501
             # We split the line on whitespace, and make sure that we have nine
             # components
-            splits: list[str] = re.split(r'\s+', line[:-1])
+            splits: list[str] = re.split(r'\s+', line.rstrip('\r\n'))
             if len(splits) < 9:
                 raise ValueError(f'Malformatted line on line nr {line_nr}.')
             elif len(splits) > 9:
@@ -1795,5 +1809,5 @@ class GffFile:
                         continue
                     seq: str = str(seqreg.sequence)
                     f.write(f'>{seqreg.name}\n')
-                    for i in range(0, len(seq)+1, 80):
+                    for i in range(0, len(seq), 80):
                         f.write(seq[i:i+80] + '\n')
