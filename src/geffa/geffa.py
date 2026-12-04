@@ -12,9 +12,10 @@ from typing import Any, Callable, Literal, Pattern, TextIO, TypeVar, cast
 
 # Translation table helps to create the reverse complement
 class Seq(str):
-    _TRANSLATION_TABLE: dict[int, int | None] = str.maketrans('ACTG', 'TGAC')
+    _TRANSLATION_TABLE: dict[int, int | None] = str.maketrans("ACTG", "TGAC")
 
     """Sequence class to hold nucleotide sequence"""
+
     def reverse_complement(self) -> Seq:
         """Return the reverse complement of the given sequence"""
         return Seq(self[::-1].translate(Seq._TRANSLATION_TABLE))
@@ -23,99 +24,101 @@ class Seq(str):
         return Seq(super().__getitem__(*args, **kwargs))
 
 
-START_CODONS: list[str] = ['TTG', 'CTG', 'ATG']
+START_CODONS: list[str] = ["TTG", "CTG", "ATG"]
 """List of start codons"""
 
-STOP_CODONS: list[str] = ['TAA', 'TAG', 'TGA']
+STOP_CODONS: list[str] = ["TAA", "TAG", "TGA"]
 """List of stop codons"""
 
 CODON_TRANSLATION_TABLE: dict[str, str] = {
-        "TTT": "F",
-        "TTC": "F",
-        "TTA": "L",
-        "TTG": "L",
-        "TCT": "S",
-        "TCC": "S",
-        "TCA": "S",
-        "TCG": "S",
-        "TAT": "Y",
-        "TAC": "Y",
-        "TAA": "X",
-        "TAG": "X",
-        "TGT": "C",
-        "TGC": "C",
-        "TGA": "X",
-        "TGG": "W",
-        "CTT": "L",
-        "CTC": "L",
-        "CTA": "L",
-        "CTG": "L",
-        "CCT": "P",
-        "CCC": "P",
-        "CCA": "P",
-        "CCG": "P",
-        "CAT": "H",
-        "CAC": "H",
-        "CAA": "Q",
-        "CAG": "Q",
-        "CGT": "R",
-        "CGC": "R",
-        "CGA": "R",
-        "CGG": "R",
-        "ATT": "I",
-        "ATC": "I",
-        "ATA": "I",
-        "ATG": "M",
-        "ACT": "T",
-        "ACC": "T",
-        "ACA": "T",
-        "ACG": "T",
-        "AAT": "N",
-        "AAC": "N",
-        "AAA": "K",
-        "AAG": "K",
-        "AGT": "S",
-        "AGC": "S",
-        "AGA": "R",
-        "AGG": "R",
-        "GTT": "V",
-        "GTC": "V",
-        "GTA": "V",
-        "GTG": "V",
-        "GCT": "A",
-        "GCC": "A",
-        "GCA": "A",
-        "GCG": "A",
-        "GAT": "D",
-        "GAC": "D",
-        "GAA": "E",
-        "GAG": "E",
-        "GGT": "G",
-        "GGC": "G",
-        "GGA": "G",
-        "GGG": "G",
+    "TTT": "F",
+    "TTC": "F",
+    "TTA": "L",
+    "TTG": "L",
+    "TCT": "S",
+    "TCC": "S",
+    "TCA": "S",
+    "TCG": "S",
+    "TAT": "Y",
+    "TAC": "Y",
+    "TAA": "X",
+    "TAG": "X",
+    "TGT": "C",
+    "TGC": "C",
+    "TGA": "X",
+    "TGG": "W",
+    "CTT": "L",
+    "CTC": "L",
+    "CTA": "L",
+    "CTG": "L",
+    "CCT": "P",
+    "CCC": "P",
+    "CCA": "P",
+    "CCG": "P",
+    "CAT": "H",
+    "CAC": "H",
+    "CAA": "Q",
+    "CAG": "Q",
+    "CGT": "R",
+    "CGC": "R",
+    "CGA": "R",
+    "CGG": "R",
+    "ATT": "I",
+    "ATC": "I",
+    "ATA": "I",
+    "ATG": "M",
+    "ACT": "T",
+    "ACC": "T",
+    "ACA": "T",
+    "ACG": "T",
+    "AAT": "N",
+    "AAC": "N",
+    "AAA": "K",
+    "AAG": "K",
+    "AGT": "S",
+    "AGC": "S",
+    "AGA": "R",
+    "AGG": "R",
+    "GTT": "V",
+    "GTC": "V",
+    "GTA": "V",
+    "GTG": "V",
+    "GCT": "A",
+    "GCC": "A",
+    "GCA": "A",
+    "GCG": "A",
+    "GAT": "D",
+    "GAC": "D",
+    "GAA": "E",
+    "GAG": "E",
+    "GGT": "G",
+    "GGC": "G",
+    "GGA": "G",
+    "GGG": "G",
 }
 """Table to translate between nucleotide triplets and amino acids."""
 for stop_codon in STOP_CODONS:
-    CODON_TRANSLATION_TABLE[stop_codon] = '*'
+    CODON_TRANSLATION_TABLE[stop_codon] = "*"
 
 EXTRA_FEATURE_TYPES = {
-    'protein_coding_gene': 'gene',
-    'ncRNA_gene': 'gene',
-    'transcript': 'mRNA',
+    "protein_coding_gene": "gene",
+    "ncRNA_gene": "gene",
+    "transcript": "mRNA",
 }
 
-logger: logging.Logger = logging.getLogger('parseGFF3')
+logger: logging.Logger = logging.getLogger("parseGFF3")
 
 
 class RevalidationNecessary(Exception):
     """Exception raised to trigger revalidation of the GFF"""
+
     pass
 
 
 class Issue:
     """Base type for an issue found within the GFF file. Cannot be used as is,
     needs to be subclassed."""
+
     def __init__(self, node) -> None:
         self.node = node
 
@@ -124,7 +127,7 @@ class Issue:
         raise NotImplementedError
 
     def _debug_log_msg(self, msg) -> None:
-        logger.debug(f'{self.node.attributes["ID"]}: {msg}')
+        logger.debug(f"{self.node.attributes['ID']}: {msg}")
 
     def __message__(self) -> str:
         """Implement to display an informative issue message."""
@@ -132,104 +135,107 @@ class Issue:
 
     def __str__(self) -> str:
         return (
-            f'Issue with {self.node.type} {self.node.attributes["ID"]} '
-            '(line {self.node.line_nr}): {self.__message__()}'
+            f"Issue with {self.node.type} {self.node.attributes['ID']} "
+            f"(line {self.node.line_nr}): {self.__message__()}"
         )
 
 
 class FeatureStartLeftOfSequenceRegionStart(Issue):
     """Invoked when a gene or gene feature has a start index smaller than the
     start of the sequence region it belongs to."""
+
     def fix(self) -> None:
         self.node.start = self.node.sequence_region.start
-        logger.debug('Truncating gene to the start of the sequence region.')
+        logger.debug("Truncating gene to the start of the sequence region.")
         raise RevalidationNecessary()
 
     def __message__(self) -> str:
         return (
-            f'Feature start ({self.node.start}) is to the left of the start '
-            'of the containing sequence region '
-            f'({self.node.sequence_region.name}: '
-            f'{self.node.sequence_region.start}'
+            f"Feature start ({self.node.start}) is to the left of the start "
+            "of the containing sequence region "
+            f"({self.node.sequence_region.name}: "
+            f"{self.node.sequence_region.start})."
         )
 
 
 class FeatureEndRightOfSequenceRegionEnd(Issue):
     """Invoked when a gene or gene feature has an end index beyond the end of
     the sequence region it belongs to."""
+
     def fix(self) -> None:
         self.node.end = self.node.sequence_region.end
-        logger.debug('Truncating gene to the end of the sequence region.')
+        logger.debug("Truncating gene to the end of the sequence region.")
         raise RevalidationNecessary()
 
     def __message__(self) -> str:
         return (
-            f'Feature end ({self.node.end}) is to the right of the end of '
-            f'the containing sequence region ({self.node.sequence_region.name}'
-            f': {self.node.sequence_region.end}'
+            f"Feature end ({self.node.end}) is to the right of the end of "
+            f"the containing sequence region ({self.node.sequence_region.name}"
+            f": {self.node.sequence_region.end})."
         )
 
 
 class FeatureStartLeftOfParentIssue(Issue):
     """Invoked when a gene or gene feature has a start index smaller than the
     start of its parent."""
+
     def __init__(self, node, parent) -> None:
         super().__init__(node)
         self.parent = parent
 
     def fix(self) -> None:
         self.parent.start = self.node.start
-        self._debug_log_msg('Extended start of parent feature.')
+        self._debug_log_msg("Extended start of parent feature.")
         raise RevalidationNecessary()
 
     def __message__(self) -> str:
         return (
-            f'Feature start ({self.node.start}) is to the left of one of its '
-            f'parents ({self.parent.start}).'
+            f"Feature start ({self.node.start}) is to the left of one of its "
+            f"parents ({self.parent.start})."
         )
 
 
 class FeatureEndRightOfParentIssue(Issue):
     """Invoked when a gene or gene feature has an end index beyong the end of
     its parent."""
+
     def __init__(self, node, parent) -> None:
         super().__init__(node)
         self.parent = parent
 
     def fix(self) -> None:
         self.parent.end = self.node.end
-        self._debug_log_msg('Extended end of parent feature.')
+        self._debug_log_msg("Extended end of parent feature.")
         raise RevalidationNecessary()
 
     def __message__(self) -> str:
         return (
-            f'Feature end ({self.node.end}) is to the right of one of its '
-            f'parents ({self.parent.end}).'
+            f"Feature end ({self.node.end}) is to the right of one of its "
+            f"parents ({self.parent.end})."
         )
 
 
 class CDSPhaseIncorrectIssue(Issue):
-    """Invoked when the recorded CDS phase differs from the calculated phase.
-    """
+    """Invoked when the recorded CDS phase differs from the calculated phase."""
+
     def __init__(self, node, correct_phase) -> None:
         super().__init__(node)
         self.correct_phase = correct_phase
 
     def fix(self) -> None:
-        logger.debug('')
+        logger.debug("")
         self.node.phase = self.correct_phase
-        self._debug_log_msg('Corrected phase of CDS feature.')
+        self._debug_log_msg("Corrected phase of CDS feature.")
         raise RevalidationNecessary()
 
     def __message__(self) -> str:
-        if 'pseudogene' in self.node.parents[0].parents[0].attributes:
-            can_be_ignored: str = (
-                ' (can be ignored - parent gene is pseudogene)')
+        if "pseudogene" in self.node.parents[0].parents[0].attributes:
+            can_be_ignored: str = " (can be ignored - parent gene is pseudogene)"
         else:
-            can_be_ignored = ''
+            can_be_ignored = ""
         return (
-            f'CDS phase ({self.node.phase}) should be '
-            f'{self.correct_phase}{can_be_ignored}.'
+            f"CDS phase ({self.node.phase}) should be "
+            f"{self.correct_phase}{can_be_ignored}."
         )
 
 
@@ -237,12 +243,13 @@ class CodingSequenceStartIsNotStartCodon(Issue):
     """Invoked when a CDS does not start with a start codon.
 
     The fix is to mark the parent gene as a pseudogene."""
+
     def __message__(self) -> str:
-        return 'Coding sequence does not start with a start codon.'
+        return "Coding sequence does not start with a start codon."
 
     def fix(self):
         self.node.parents[0].mark_as_pseudo()
-        self._debug_log_msg('Marked gene as a pseudogene.')
+        self._debug_log_msg("Marked gene as a pseudogene.")
         raise RevalidationNecessary()
 
 
@@ -252,8 +259,9 @@ class CodingSequenceEndIsNotStopCodon(Issue):
     When fixing, the algorithm tries to find a stop codon within 30nt of the
     end of the CDS. If that cannot be found, the gene will be marked as a
     pseudogene, unless the CDS contains internal stop codons."""
+
     def __message__(self) -> str:
-        return 'Coding sequence does not end with a stop codon.'
+        return "Coding sequence does not end with a stop codon."
 
     def fix(self) -> None:
         mRNA = self.node
@@ -262,46 +270,45 @@ class CodingSequenceEndIsNotStopCodon(Issue):
         CDSs = mRNA.CDS_children()
         last_CDS = CDSs[-1]
         length = last_CDS.end - last_CDS.start + 1
-        codon_aligned_length = 3*(length//3) + last_CDS.phase
-        if mRNA.strand == '+':
+        codon_aligned_length = 3 * (length // 3) + last_CDS.phase
+        if mRNA.strand == "+":
             end = last_CDS.start + codon_aligned_length - 1
-            adjacent_seq = str(contig_seq[end:min(len(contig_seq), end+30*3)])
+            adjacent_seq = str(contig_seq[end : min(len(contig_seq), end + 30 * 3)])
         else:
             start = last_CDS.end - codon_aligned_length + 1
             adjacent_seq = str(
-                contig_seq[max(0, start-30*3-1):start-1].reverse_complement())
+                contig_seq[max(0, start - 30 * 3 - 1) : start - 1].reverse_complement()
+            )
         adjacent_codons = [
-            adjacent_seq[i:i+3] for i in range(0, len(adjacent_seq), 3)]
+            adjacent_seq[i : i + 3] for i in range(0, len(adjacent_seq), 3)
+        ]
         for stop_codon in STOP_CODONS:
             try:
                 index = adjacent_codons.index(stop_codon)
             except ValueError:
                 continue
             # Found a stop codon within 30 codons of the end - adjusting end.
-            if mRNA.strand == '+':
-                last_CDS.extend_coordinates(
-                    new_end=last_CDS.end + 3*index+3)
+            if mRNA.strand == "+":
+                last_CDS.extend_coordinates(new_end=last_CDS.end + 3 * index + 3)
             else:
-                last_CDS.extend_coordinates(
-                    new_start=last_CDS.start - 3*index-3)
-            self._debug_log_msg(
-                'Extended coding sequence to include next stop codon.')
+                last_CDS.extend_coordinates(new_start=last_CDS.start - 3 * index - 3)
+            self._debug_log_msg("Extended coding sequence to include next stop codon.")
             raise RevalidationNecessary()
         else:
             # Check if we have an issue with internal stop codons first, if
             # not mark as pseudo
-            if not any([
-                issubclass(
-                    type(issue), CodingSequenceContainsInternalStopCodons)
-                for issue in self.node.issues
-            ]):
-                self._debug_log_msg(
-                    'No stop codon found, marking gene as pseudo.')
+            if not any(
+                [
+                    issubclass(type(issue), CodingSequenceContainsInternalStopCodons)
+                    for issue in self.node.issues
+                ]
+            ):
+                self._debug_log_msg("No stop codon found, marking gene as pseudo.")
                 mRNA.parents[0].mark_as_pseudo()
             else:
                 self._debug_log_msg(
-                    'No stop codon found, but holding off on marking gene as '
-                    'pseudo because there are internal stop codons present.'
+                    "No stop codon found, but holding off on marking gene as "
+                    "pseudo because there are internal stop codons present."
                 )
 
 
@@ -311,43 +318,48 @@ class CodingSequenceContainsInternalStopCodons(Issue):
     When fixing, the algorithm truncates the CDS to the first internal stop
     codon, unless the CDS length would shrink by more than 10%.
     In that case, the gene is marked as a pseudogene."""
+
     def fix(self):
         coding_sequence = self.node.coding_sequence()
         stop_codon_presence = [
-            str(coding_sequence[i:i+3]) in STOP_CODONS
-            for i in range(0, len(coding_sequence)-3, 3)]
+            str(coding_sequence[i : i + 3]) in STOP_CODONS
+            for i in range(0, len(coding_sequence) - 3, 3)
+        ]
         if not any(stop_codon_presence):
             raise RuntimeError(
-                'Coding sequence is supposed to have an internal stop, but '
-                'cannot find it.')
+                "Coding sequence is supposed to have an internal stop, but "
+                "cannot find it."
+            )
         first_stop_index = stop_codon_presence.index(True)
 
         old_length = len(coding_sequence)
-        new_length = first_stop_index*3+3
-        if new_length/old_length < 0.9:
+        new_length = first_stop_index * 3 + 3
+        if new_length / old_length < 0.9:
             self._debug_log_msg(
-                'Marking as pseudo since length would be truncated more than '
-                '10% by first internal stop codon.')
+                "Marking as pseudo since length would be truncated more than "
+                "10% by first internal stop codon."
+            )
             self.node.parents[0].mark_as_pseudo()
             raise RevalidationNecessary()
 
         CDSs = self.node.CDS_children()
         if len(CDSs) > 1:
             self._debug_log_msg(
-                'Cannot truncate coding sequence with multiple CDSs (needs to '
-                'be implemented).')
+                "Cannot truncate coding sequence with multiple CDSs (needs to "
+                "be implemented)."
+            )
             raise NotImplementedError
         CDS = CDSs[-1]
-        self._debug_log_msg('Truncating coding sequence to first stop codon.')
-        if self.node.strand == '+':
-            CDS.end = CDS.start + 3*first_stop_index + 2
+        self._debug_log_msg("Truncating coding sequence to first stop codon.")
+        if self.node.strand == "+":
+            CDS.end = CDS.start + 3 * first_stop_index + 2
             raise RevalidationNecessary()
         else:
-            CDS.start = CDS.end - 3*first_stop_index + 1
+            CDS.start = CDS.end - 3 * first_stop_index - 2
             raise RevalidationNecessary()
 
     def __message__(self):
-        return 'Coding sequence contains internal stop codons.'
+        return "Coding sequence contains internal stop codons."
 
 
 class ExonDoesNotContainCDSCompletely(Issue):
@@ -355,6 +367,7 @@ class ExonDoesNotContainCDSCompletely(Issue):
 
     When fixing, the exon's coordinates are extended to contain the CDS fully.
     """
+
     def __init__(self, node, CDS):
         super().__init__(node)
         self.CDS = CDS
@@ -367,26 +380,28 @@ class ExonDoesNotContainCDSCompletely(Issue):
         new_end = max(exon.end, CDS.end)
         exon.extend_coordinates(new_start=new_start, new_end=new_end)
         self._debug_log_msg(
-            'Extended exon coordinates to contain CDS '
-            f'{CDS.attributes["ID"]}.')
+            f"Extended exon coordinates to contain CDS {CDS.attributes['ID']}."
+        )
         raise RevalidationNecessary()
 
     def __message__(self):
-        return 'CDS extends beyond the range of the exon.'
+        return "CDS extends beyond the range of the exon."
 
 
 class CDSOverlap(Issue):
     """Invoked when two CDSs are overlapping. No automatic fix available."""
+
     def __init__(self, node, other):
         super().__init__(node)
         self.other = other
 
     def __message__(self):
-        return f'CDS overlaps another CDS {self.other.attributes["ID"]}.'
+        return f"CDS overlaps another CDS {self.other.attributes['ID']}."
 
 
 class Node:
     """Base class of a GFF Node"""
+
     type: str = "__node__"
 
     unique_counter = itertools.count(1)
@@ -412,19 +427,21 @@ class Node:
         self._end = value
 
     def __init__(
-            self,
-            line_nr: int,
-            sequence_region: SequenceRegion,
-            source: str,
-            entry_type: str,
-            start: int | str,
-            end: int | str,
-            score: int | str,
-            strand: str,
-            phase: int | str,
-            attributes: str,
-            extra_feature_type: str | None = None,
-            *args, **kwargs) -> None:
+        self,
+        line_nr: int,
+        sequence_region: SequenceRegion,
+        source: str,
+        entry_type: str,
+        start: int | str,
+        end: int | str,
+        score: int | str,
+        strand: str,
+        phase: int | str,
+        attributes: str,
+        extra_feature_type: str | None = None,
+        *args,
+        **kwargs,
+    ) -> None:
         """Initialise a GFF Node
 
         Args:
@@ -440,19 +457,17 @@ class Node:
         start: int = int(start)
         end: int = int(end)
         if start > end:
-            raise ValueError(
-                f'Start needs to come before end at line nr {line_nr}.')
+            raise ValueError(f"Start needs to come before end at line nr {line_nr}.")
         if not issubclass(type(sequence_region), SequenceRegion):
-            raise ValueError(
-                'sequence_region needs to be of type SequenceRegion.')
-        if strand not in ['+', '-', '.']:
-            raise ValueError(f'Invalid strand value at line nr {line_nr}')
-        if phase not in ['.', '0', '1', '2']:
-            raise ValueError(f'Invalid CDS phase value at line nr {line_nr}.')
+            raise ValueError("sequence_region needs to be of type SequenceRegion.")
+        if strand not in ["+", "-", "."]:
+            raise ValueError(f"Invalid strand value at line nr {line_nr}")
+        if phase not in [".", "0", "1", "2"]:
+            raise ValueError(f"Invalid CDS phase value at line nr {line_nr}.")
         if not issubclass(type(attributes), str):
-            raise ValueError('attributes needs to be a string.')
+            raise ValueError("attributes needs to be a string.")
         if entry_type != self.type:
-            raise ValueError('Called wrong node type!')
+            raise ValueError("Called wrong node type!")
 
         self.issues: list[Issue] = []
         self.line_nr = line_nr
@@ -462,13 +477,13 @@ class Node:
         self._end: int = int(end)
         self.score = score
         self.strand = strand
-        self.phase: str | int = phase if phase == '.' else int(phase)
+        self.phase: str | int = phase if phase == "." else int(phase)
         try:
             self.attributes: dict[str, str] = dict(
-                item.split('=') for item in attributes.split(';'))
+                item.split("=") for item in attributes.split(";")
+            )
         except ValueError:
-            raise ValueError(
-                f'Invalid attributes entry on line nr {self.line_nr}.')
+            raise ValueError(f"Invalid attributes entry on line nr {self.line_nr}.")
         if "ID" not in self.attributes:
             ID = f"{self.type}-{next(self.unique_counter)}"
             if "Parent" in self.attributes:
@@ -476,8 +491,7 @@ class Node:
                 ID = f"{parent_ID}-{ID}"
             self.attributes["ID"] = ID
             logger.warning(
-                f"{self.type} node doesn't have an ID. "
-                f"Assigning the ID {ID}."
+                f"{self.type} node doesn't have an ID. Assigning the ID {ID}."
             )
 
         # Allow for GFF-spec-subverting special feature types, such as
@@ -487,26 +501,28 @@ class Node:
         self.children: list[Node] = []
         self.parents: list[Node] = []
         # Assign parents
-        if 'Parent' in self.attributes:
-            for pid in self.attributes['Parent'].split(','):
+        if "Parent" in self.attributes:
+            for pid in self.attributes["Parent"].split(","):
                 # This assumes that any parents are already read in - should
                 # be though because they need to be listed before any children.
                 try:
-                    self.parents.append(
-                        self.sequence_region.node_registry[pid])
+                    self.parents.append(self.sequence_region.node_registry[pid])
                 except KeyError:
                     raise ValueError(
-                        f'Invalid parent ID {pid} at line nr {self.line_nr}')
+                        f"Invalid parent ID {pid} at line nr {self.line_nr}"
+                    )
             for p in self.parents:
                 p.children.append(self)
                 if self.strand != p.strand:
                     raise ValueError(
                         "Strand is different between parent and child at line "
-                        f"nr {self.line_nr}.")
+                        f"nr {self.line_nr}."
+                    )
         elif not self.toplevel:
             raise ValueError(
-                'Node has no parent but cannot be top level either on line '
-                f'{self.line_nr}')
+                "Node has no parent but cannot be top level either on line "
+                f"{self.line_nr}"
+            )
 
         self.sequence_region.add_node(self)
 
@@ -515,8 +531,7 @@ class Node:
             raise ValueError("Strand is different between parent and child.")
         self.parents.append(parent)
         parent.children.append(self)
-        self.attributes['Parent'] = ','.join(
-            [p.attributes['ID'] for p in self.parents])
+        self.attributes["Parent"] = ",".join([p.attributes["ID"] for p in self.parents])
 
     @property
     def sequence(self) -> Seq | None:
@@ -526,8 +541,8 @@ class Node:
         if region_seq is None:
             return None
 
-        seq: Seq = region_seq[self.start-1:self.end]
-        if self.strand == '-':
+        seq: Seq = region_seq[self.start - 1 : self.end]
+        if self.strand == "-":
             seq = seq.reverse_complement()
 
         return seq
@@ -563,28 +578,30 @@ class Node:
             child.delete()
         for p in self.parents:
             p.children.remove(self)
-        del self.sequence_region.node_registry[self.attributes['ID']]
+        del self.sequence_region.node_registry[self.attributes["ID"]]
 
     def __str__(self) -> str:
-        attr_str: str = ';'.join(
-            [f'{key}={value}' for key, value in self.attributes.items()])
+        attr_str: str = ";".join(
+            [f"{key}={value}" for key, value in self.attributes.items()]
+        )
         if self.extra_feature_type is None:
             feature_type = self.type
         else:
             feature_type = self.extra_feature_type
         entries: list[str] = [
-            f'{self.sequence_region.name}\t{self.source}\t{feature_type}\t'
-            f'{self.start}\t{self.end}\t{self.score}\t{self.strand}\t'
-            f'{self.phase}\t{attr_str}']
+            f"{self.sequence_region.name}\t{self.source}\t{feature_type}\t"
+            f"{self.start}\t{self.end}\t{self.score}\t{self.strand}\t"
+            f"{self.phase}\t{attr_str}"
+        ]
         for child in self.children:
             entries.append(str(child))
-        return '\n'.join(entries)
+        return "\n".join(entries)
 
     def __repr__(self) -> str:
         output_type = (
-            self.type if self.extra_feature_type is None
-            else self.extra_feature_type)
-        return f'{output_type} {self.strand}[{self.start}, {self.end}]'
+            self.type if self.extra_feature_type is None else self.extra_feature_type
+        )
+        return f"{output_type} {self.strand}[{self.start}, {self.end}]"
 
     def apply_recursively(self, func: Callable[[Node], Any]):
         """Apply the given function recursively to the node and its children.
@@ -600,9 +617,7 @@ class Node:
         return func(self)
 
     def extend_coordinates(
-        self,
-        new_start: int | None = None,
-        new_end: int | None = None
+        self, new_start: int | None = None, new_end: int | None = None
     ):
         """Extend the start and stop coordinates of the feature to the given
         coordinates.
@@ -622,14 +637,14 @@ class Node:
     def to_dict(self) -> dict[str, Any]:
         """Returns a `dict` containing the feature parameters."""
         return {
-            'type': self.type,
-            'start': self.start,
-            'end': self.end,
-            'phase': self.phase,
-            'strand': self.strand,
-            'score': self.score,
-            'attributes': self.attributes,
-            'sequence_region': self.sequence_region.name,
+            "type": self.type,
+            "start": self.start,
+            "end": self.end,
+            "phase": self.phase,
+            "strand": self.strand,
+            "score": self.score,
+            "attributes": self.attributes,
+            "sequence_region": self.sequence_region.name,
         }
 
     def children_of_type(self, node_type: type[NodeType]) -> list[NodeType]:
@@ -644,10 +659,7 @@ class Node:
             A list containing all direct child nodes of the given type.
         """
         children = cast(list[NodeType], self.children)
-        return [
-            node for node in children
-            if node.type == node_type.type
-        ]
+        return [node for node in children if node.type == node_type.type]
 
     def has_child_of_type(self, type: str) -> bool:
         """Check whether this node as a child of the given node.
@@ -665,12 +677,13 @@ class Node:
         return False
 
 
-NodeType = TypeVar('NodeType', bound=Node)
+NodeType = TypeVar("NodeType", bound=Node)
 
 
 class GenericNode(Node):
     """A catch-all node type used if `ignore_unknown_feature_types=True`."""
-    type: str = '__generic__'
+
+    type: str = "__generic__"
     # The node can be top level.
     toplevel: bool = True
     # This is only used if `ignore_unknown_feature_types` is enabled
@@ -687,7 +700,8 @@ class GenericNode(Node):
         strand,
         phase,
         attributes,
-        *args, **kwargs
+        *args,
+        **kwargs,
     ):
         self.type = entry_type
         super().__init__(
@@ -701,7 +715,8 @@ class GenericNode(Node):
             strand,
             phase,
             attributes,
-            *args, **kwargs
+            *args,
+            **kwargs,
         )
 
     def validate(self) -> None:
@@ -712,20 +727,20 @@ class GenericNode(Node):
 
 class GeneNode(Node):
     """Node type describing a gene feature."""
-    type: str = 'gene'
+
+    type: str = "gene"
     toplevel: bool = True
 
     def validate(self) -> None:
         """Validate the gene node."""
-        if self.type != 'gene':
+        if self.type != "gene":
             raise ValueError(f'GeneNode called with wrong type "{self.type}"')
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for genes.')
-        if 'Parent' in self.attributes:
-            raise ValueError(
-                '"Parent" attribute does not make sense for gene.')
+        if "Parent" in self.attributes:
+            raise ValueError('"Parent" attribute does not make sense for gene.')
 
-    def mark_as_pseudo(self, reason: str = 'unknown') -> None:
+    def mark_as_pseudo(self, reason: str = "unknown") -> None:
         """This marks the gene feature as a pseudo gene.
 
         It will delete any CDS, 3'UTR and 5'UTR features found in any mRNA
@@ -735,14 +750,12 @@ class GeneNode(Node):
             reason: Text describing the reason for marking as a pseudogene
                 (default "unknown").
         """
-        self.attributes['pseudogene'] = reason
+        self.attributes["pseudogene"] = reason
         for child in self.children:
-            if child.type == 'mRNA':
+            if child.type == "mRNA":
                 child.type = "transcript"
                 for grandchild in list(child.children):
-                    if grandchild.type in [
-                        'CDS', 'three_prime_UTR', 'five_prime_UTR'
-                    ]:
+                    if grandchild.type in ["CDS", "three_prime_UTR", "five_prime_UTR"]:
                         grandchild.delete()
 
     def adjust_coordinates_to_children(self):
@@ -760,7 +773,8 @@ class GeneNode(Node):
 
 class MRNANode(Node):
     """Node type describing an mRNA feature."""
-    type: str = 'mRNA'
+
+    type: str = "mRNA"
     toplevel: bool = False
 
     def validate(self) -> None:
@@ -770,14 +784,14 @@ class MRNANode(Node):
         starts with a start codon, ends with a stop codon and has no internal
         stop codons. It also checks if the exons cover the CDSs completely.
         """
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for mRNA.')
 
         if len(self.parents) != 1:
-            raise ValueError('mRNA needs exactly one parent')
+            raise ValueError("mRNA needs exactly one parent")
 
-        if self.parents[0].type != 'gene':
-            raise ValueError('mRNA parent needs to be gene')
+        if self.parents[0].type != "gene":
+            raise ValueError("mRNA parent needs to be gene")
 
         # Validate CDS child feature phases
         CDSs: list[Node] = self.CDS_children()
@@ -792,33 +806,28 @@ class MRNANode(Node):
         seq: Seq | None = self.coding_sequence()
         if seq is not None:
             first_codon: Seq = seq[:3]
-            last_codon: Seq = seq[3*(len(seq)//3)-3:3*(len(seq)//3)]
+            last_codon: Seq = seq[3 * (len(seq) // 3) - 3 : 3 * (len(seq) // 3)]
             if first_codon not in START_CODONS:
                 self.issues.append(CodingSequenceStartIsNotStartCodon(self))
             if last_codon not in STOP_CODONS:
                 self.issues.append(CodingSequenceEndIsNotStopCodon(self))
 
             # Check for internal stop codons
-            codons: list[str] = [
-                str(seq[i:i+3]) for i in range(0, len(seq)-3, 3)]
+            codons: list[str] = [str(seq[i : i + 3]) for i in range(0, len(seq) - 3, 3)]
             for stop_codon in STOP_CODONS:
                 if stop_codon in codons:
-                    self.issues.append(
-                        CodingSequenceContainsInternalStopCodons(self))
+                    self.issues.append(CodingSequenceContainsInternalStopCodons(self))
                     break
 
         # Checks if the exon child features cover the contained CDSs
         # completely.
-        exons: list[Node] = [
-            child for child in self.children if child.type == 'exon']
+        exons: list[Node] = [child for child in self.children if child.type == "exon"]
         for exon in exons:
             for CDS in CDSs:
-                if (
-                    ((CDS.start < exon.start) and (CDS.end > exon.start)) or
-                    ((CDS.start < exon.end) and (CDS.end > exon.end))
+                if ((CDS.start < exon.start) and (CDS.end > exon.start)) or (
+                    (CDS.start < exon.end) and (CDS.end > exon.end)
                 ):
-                    self.issues.append(
-                        ExonDoesNotContainCDSCompletely(exon, CDS))
+                    self.issues.append(ExonDoesNotContainCDSCompletely(exon, CDS))
 
     def calculate_CDS_phases(self) -> list[int]:
         """Calculates the phase values for all CDS child features."""
@@ -838,19 +847,17 @@ class MRNANode(Node):
             # p_{i-1} and everything modulo 3 again. In summary:
             #  p_{i} = [ p_{i-1} + 3 - ( e_{i-1} - s_{i-1} + 1 ) % 3 ] % 3
             phases.append(
-                (phases[-1] + 3-((CDSs[i].end - CDSs[i].start + 1) % 3)) % 3)
+                (phases[-1] + 3 - ((CDSs[i].end - CDSs[i].start + 1) % 3)) % 3
+            )
         return phases
 
     def CDS_children(self) -> list[CDSNode]:
         """Returns a sorted list of CDS child features."""
         CDSs: list[Node] = sorted(
-            [
-                child for child in self.children
-                if child.type == 'CDS'
-            ],
-            key=lambda c: c.start
+            [child for child in self.children if child.type == "CDS"],
+            key=lambda c: c.start,
         )
-        if self.strand == '-':
+        if self.strand == "-":
             CDSs.reverse()
         return CDSs
 
@@ -860,7 +867,7 @@ class MRNANode(Node):
         CDSs: list[Node] = self.CDS_children()
         if (len(CDSs) == 0) or (self.sequence_region.sequence is None):
             return None
-        return Seq(''.join([str(CDS.sequence) for CDS in CDSs]))
+        return Seq("".join([str(CDS.sequence) for CDS in CDSs]))
 
     def protein_sequence(self) -> str | None:
         """Returns the amino acid sequence corresponding to the mRNA's coding
@@ -873,13 +880,11 @@ class MRNANode(Node):
             try:
                 protein_sequence += CODON_TRANSLATION_TABLE[codon]
             except KeyError:
-                protein_sequence += 'X'
+                protein_sequence += "X"
         return protein_sequence
 
     def extend_coordinates(
-        self,
-        new_start: int | None = None,
-        new_end: int | None = None
+        self, new_start: int | None = None, new_end: int | None = None
     ):
         """Extend the start and stop coordinates of the feature to the given
         coordinates.
@@ -906,7 +911,10 @@ class MRNANode(Node):
         non_exon_children = [c for c in self.children if c.type != "exon"]
 
         if len(non_exon_children) == 0:
-            logger.warning("mRNA %s has no non-exon child features - leaving it in place.", self.attributes["ID"])
+            logger.warning(
+                "mRNA %s has no non-exon child features - leaving it in place.",
+                self.attributes["ID"],
+            )
             return False
 
         new_start = min(c.start for c in non_exon_children)
@@ -927,7 +935,11 @@ class MRNANode(Node):
                     if delete_invalid_exons:
                         exon.delete()
                     else:
-                        logger.warning("Exon %s would be deleted when adjusting coordinates. This requires a manual fix.", exon.attributes["ID"])
+                        logger.warning(
+                            "Exon %s would be deleted when adjusting coordinates. "
+                            "This requires a manual fix.",
+                            exon.attributes["ID"],
+                        )
             if exon.end == old_end:
                 try:
                     exon.end = new_end
@@ -935,118 +947,137 @@ class MRNANode(Node):
                     if delete_invalid_exons:
                         exon.delete()
                     else:
-                        logger.warning("Exon %s would be deleted when adjusting coordinates. This requires a manual fix.", exon.attributes["ID"])
+                        logger.warning(
+                            "Exon %s would be deleted when adjusting coordinates. "
+                            "This requires a manual fix.",
+                            exon.attributes["ID"],
+                        )
 
         return (old_start != new_start) or (old_end != new_end)
 
+
 class NcRNANode(Node):
     """Node type describing a non-coding RNA feature."""
-    type: str = 'ncRNA'
+
+    type: str = "ncRNA"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the ncRNA feature."""
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for ncRNA.')
 
         for p in self.parents:
-            if p.type != 'gene':
-                raise ValueError('ncRNA parent needs to be gene')
+            if p.type != "gene":
+                raise ValueError("ncRNA parent needs to be gene")
 
 
 class RRNANode(Node):
     """Node type describing a ribosomal RNA feature."""
-    type: str = 'rRNA'
+
+    type: str = "rRNA"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the rRNA feature."""
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for rRNA.')
 
         for p in self.parents:
-            if p.type != 'gene':
-                raise ValueError('rRNA parent needs to be gene')
+            if p.type != "gene":
+                raise ValueError("rRNA parent needs to be gene")
 
 
 class SnRNANode(Node):
     """Node type describing a small nuclear RNA feature."""
-    type: str = 'snRNA'
+
+    type: str = "snRNA"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the snRNA feature."""
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for snRNA.')
 
         for p in self.parents:
-            if p.type != 'gene':
-                raise ValueError('snRNA parent needs to be gene')
+            if p.type != "gene":
+                raise ValueError("snRNA parent needs to be gene")
 
 
 class SnoRNANode(Node):
     """Node type describing a small nucleolar RNA feature."""
-    type: str = 'snoRNA'
+
+    type: str = "snoRNA"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the snoRNA feature."""
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for snoRNA.')
 
         for p in self.parents:
-            if p.type != 'gene':
-                raise ValueError('snoRNA parent needs to be gene')
+            if p.type != "gene":
+                raise ValueError("snoRNA parent needs to be gene")
 
 
 class ScRNANode(Node):
     """Node type describing a small conditional RNA feature."""
-    type: str = 'scRNA'
+
+    type: str = "scRNA"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the scRNA feature."""
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for scRNA.')
 
         for p in self.parents:
-            if p.type != 'gene':
-                raise ValueError('scRNA parent needs to be gene')
+            if p.type != "gene":
+                raise ValueError("scRNA parent needs to be gene")
 
 
 class TRNANode(Node):
     """Node type describing a t-RNA feature."""
-    type: str = 'tRNA'
+
+    type: str = "tRNA"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the t-RNA feature."""
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for tRNA.')
 
         for p in self.parents:
-            if p.type != 'gene':
-                raise ValueError('tRNA parent needs to be gene')
+            if p.type != "gene":
+                raise ValueError("tRNA parent needs to be gene")
 
 
 class ExonNode(Node):
     """Node type describing an exon."""
-    type: str = 'exon'
+
+    type: str = "exon"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the exon feature."""
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for exon.')
 
         for p in self.parents:
-            if p.type not in ['mRNA', 'ncRNA', 'rRNA', 'tRNA']:
-                raise ValueError('Exon parent needs to be an RNA')
+            if p.type not in [
+                "mRNA",
+                "transcript",
+                "ncRNA",
+                "rRNA",
+                "snRNA",
+                "snoRNA",
+                "scRNA",
+                "tRNA",
+            ]:
+                raise ValueError("Exon parent needs to be an RNA")
 
     def extend_coordinates(
-        self,
-        new_start: int | None = None,
-        new_end: int | None = None
+        self, new_start: int | None = None, new_end: int | None = None
     ):
         """Extend the start and stop coordinates of the feature to the given
         coordinates.
@@ -1065,54 +1096,55 @@ class ExonNode(Node):
 
 class ThreePrimeUTRNode(Node):
     """Node type describing a 3' untranslated region (UTR)."""
-    type: str = 'three_prime_UTR'
+
+    type: str = "three_prime_UTR"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the 3'UTR feature."""
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for three_prime_UTR.')
 
         for p in self.parents:
-            if p.type != 'mRNA':
-                raise ValueError('three_prime_UTR parent needs to be mRNA')
+            if p.type != "mRNA":
+                raise ValueError("three_prime_UTR parent needs to be mRNA")
 
 
 class FivePrimeUTRNode(Node):
     """Node type describing a 5' untranslated region (UTR)."""
-    type: str = 'five_prime_UTR'
+
+    type: str = "five_prime_UTR"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the 5'UTR feature."""
-        if self.phase != '.':
+        if self.phase != ".":
             raise ValueError('Phase needs to be "." for five_prime_UTR.')
 
         for p in self.parents:
-            if p.type != 'mRNA':
-                raise ValueError('five_prime_UTR parent needs to be mRNA')
+            if p.type != "mRNA":
+                raise ValueError("five_prime_UTR parent needs to be mRNA")
 
 
 class CDSNode(Node):
     """Node type describing a coding sequence feature."""
-    type: str = 'CDS'
+
+    type: str = "CDS"
     toplevel: bool = False
 
     def validate(self) -> None:
         """Validate the CDS feature."""
         if self.phase not in [0, 1, 2]:
-            raise ValueError('Phase needs to be 0, 1 or 2 for CDS.')
+            raise ValueError("Phase needs to be 0, 1 or 2 for CDS.")
 
         if len(self.parents) != 1:
-            raise ValueError('CDS needs exactly one parent')
+            raise ValueError("CDS needs exactly one parent")
 
-        if self.parents[0].type != 'mRNA':
-            raise ValueError('CDS parent needs to be mRNA')
+        if self.parents[0].type != "mRNA":
+            raise ValueError("CDS parent needs to be mRNA")
 
     def extend_coordinates(
-        self,
-        new_start: int | None = None,
-        new_end: int | None = None
+        self, new_start: int | None = None, new_end: int | None = None
     ):
         """Extend the start and stop coordinates of the feature to the given
         coordinates.
@@ -1131,47 +1163,60 @@ class CDSNode(Node):
 
 class StartCodonNode(Node):
     """Node type describing the position of a start codon."""
-    type: str = 'start_codon'
+
+    type: str = "start_codon"
     toplevel: bool = False
+
+    def validate(self) -> None:
+        """Validate the start codon feature."""
+        pass
 
 
 class StopCodonNode(Node):
     """Node type describing the position of a stop codon."""
-    type: str = 'stop_codon'
+
+    type: str = "stop_codon"
     toplevel: bool = False
+
+    def validate(self) -> None:
+        """Validate the stop codon feature."""
+        pass
 
 
 class SLASNode(Node):
     """Node type describing a splice leader acceptor site."""
-    type: str = 'SLAS'
+
+    type: str = "SLAS"
     toplevel: bool = True
 
     def validate(self) -> None:
         """Validate a SLAS feature."""
         for p in self.parents:
-            if p.type != 'gene':
-                raise ValueError('SLAS parent needs to be gene')
+            if p.type != "gene":
+                raise ValueError("SLAS parent needs to be gene")
         if len(self) != 2:
-            raise ValueError('SLAS feature needs to be of length 2')
+            raise ValueError("SLAS feature needs to be of length 2")
 
 
 class PASNode(Node):
     """Node type describing a poly-adenylation site."""
-    type: str = 'PAS'
+
+    type: str = "PAS"
     toplevel: bool = True
 
     def validate(self) -> None:
         """Validate the PAS feature."""
         for p in self.parents:
-            if p.type != 'gene':
-                raise ValueError('PAS parent needs to be gene')
+            if p.type != "gene":
+                raise ValueError("PAS parent needs to be gene")
         if len(self) != 1:
-            raise ValueError('PAS feature needs to be of length 1')
+            raise ValueError("PAS feature needs to be of length 1")
 
 
 class STARTNode(Node):
     """Node type describing a start codon site."""
-    type: str = 'START'
+
+    type: str = "START"
     toplevel: bool = True
 
     def validate(self) -> None:
@@ -1182,7 +1227,8 @@ class STARTNode(Node):
 
 class STOPNode(Node):
     """Node type describing a stop codon site."""
-    type: str = 'STOP'
+
+    type: str = "STOP"
     toplevel: bool = True
 
     def validate(self) -> None:
@@ -1195,14 +1241,10 @@ class SequenceRegion:
     """Describes a sequence region (or contig)."""
 
     # Regular expression to check for gaps.
-    _gap_re: Pattern[str] = re.compile('NNN+')  # Gaps are at least 3 Ns
+    _gap_re: Pattern[str] = re.compile("NNN+")  # Gaps are at least 3 Ns
 
     def __init__(
-        self,
-        name: str,
-        start: int | None,
-        end: int | None,
-        sequence: str | None = None
+        self, name: str, start: int | None, end: int | None, sequence: str | None = None
     ):
         """Initialize the sequence region.
 
@@ -1212,16 +1254,17 @@ class SequenceRegion:
             end: End coordinate of the contig.
             sequence: Nucleotide sequence of the contig.
         """
-        if (not issubclass(type(name), str)) or (name == '') or (' ' in name):
-            raise ValueError('Name needs to be a valid string without spaces')
+        if (not issubclass(type(name), str)) or (name == "") or (" " in name):
+            raise ValueError("Name needs to be a valid string without spaces")
+        start = start if start is not None else 1
         if end is not None and start > end:
-            raise ValueError('Start needs to come before end.')
+            raise ValueError("Start needs to come before end.")
         if sequence is not None:
             if end is None or (end - start + 1 != len(sequence)):
                 end = start + len(sequence) - 1
 
         self.name: str = name
-        self.start = start if start is not None else 1
+        self.start = start
         self.end = end
         self.sequence = Seq(sequence) if sequence is not None else None
         self.node_registry: dict[str, Node] = {}
@@ -1230,32 +1273,33 @@ class SequenceRegion:
         """Validate the sequence region and all the feature nodes it contains.
         Checks for CDS feature overlaps."""
         for node in self.node_registry.values():
-            if node.type == 'gene':
+            if node.type == "gene":
                 node._validate()
 
         # Check for CDS overlaps
         CDSs: list = sorted(
-            [
-                entry for entry in self.node_registry.values()
-                if entry.type == 'CDS'
-            ],
-            key=lambda CDS: CDS.start
+            [entry for entry in self.node_registry.values() if entry.type == "CDS"],
+            key=lambda CDS: CDS.start,
         )
         for i, CDS1 in enumerate(CDSs):
-            for CDS2 in CDSs[i+1:]:
-                if (CDS1.end >= CDS2.start):
+            for CDS2 in CDSs[i + 1 :]:
+                if CDS1.end >= CDS2.start:
                     CDS1.issues.append(CDSOverlap(CDS1, CDS2))
                     CDS2.issues.append(CDSOverlap(CDS2, CDS1))
 
     def add_node(self, node: Node) -> None:
         """Add a given node."""
-        if node.attributes['ID'] in self.node_registry:
-            logger.warning(
-                f'Node with ID "{node.attributes["ID"]}" already exists in '
-                'node registry! Discarding this node.'
-            )
         if node.sequence_region != self:
             raise ValueError("Node doesn't belong to this sequence region!")
+        if node.attributes["ID"] in self.node_registry:
+            logger.warning(
+                f'Node with ID "{node.attributes["ID"]}" already exists in '
+                "node registry! Discarding this node."
+            )
+            for p in node.parents:
+                if node in p.children:
+                    p.children.remove(node)
+            return
 
         self.node_registry[node.attributes["ID"]] = node
 
@@ -1273,13 +1317,17 @@ class SequenceRegion:
             delete_overlapping_features: Allow deletion of features that
                 overlap the new sequence region boundaries.
         """
-        logger.debug(f'{self.name}: Trimming sequence region.')
+        logger.debug(f"{self.name}: Trimming sequence region.")
         overlapping_features: list[Node] = [
-            node for node in self.node_registry.values()
-            if (((node.start <= start) and (node.end >= end)) or
-                ((node.start >= start) and (node.end <= end)) or
-                ((node.start <= start) and (node.end >= start)) or
-                ((node.start <= end) and (node.end >= end)))]
+            node
+            for node in self.node_registry.values()
+            if (
+                ((node.start <= start) and (node.end >= end))
+                or ((node.start >= start) and (node.end <= end))
+                or ((node.start <= start) and (node.end >= start))
+                or ((node.start <= end) and (node.end >= end))
+            )
+        ]
         if (not delete_overlapping_features) and overlapping_features:
             raise NotImplementedError()
         overlapping_genes: list = []
@@ -1287,34 +1335,36 @@ class SequenceRegion:
         # BUG!!!!
         # This isn't currently being used to delete any genes, there is a bug!
         def recursively_find_gene(node) -> None:
-            if node.type == 'gene':
+            if node.type == "gene":
                 overlapping_features.add(node)
             else:
                 for p in node.parents[0]:
                     recursively_find_gene(p)
+
         for gene in overlapping_genes:
             gene.delete()
 
         trim_length: int = end - start + 2
         affected_features: list[Node] = [
-            node for node in self.node_registry.values() if node.start > end]
+            node for node in self.node_registry.values() if node.start > end
+        ]
         for feature in affected_features:
             feature.start -= trim_length
             feature.end -= trim_length
 
         if self.sequence is not None:
             seq: str = str(self.sequence)
-            new_seq: str = seq[:start-1] + seq[end+1:]
+            new_seq: str = seq[: start - 1] + seq[end + 1 :]
             self.sequence = Seq(new_seq)
 
     def closest_node_of_type(
         self,
         node: Node,
         node_types: list[str] | None = None,
-        direction: Literal['forward', 'reverse', 'both'] = 'both',
-        strand: Literal['-', '+'] | None = None
+        direction: Literal["forward", "reverse", "both"] = "both",
+        strand: Literal["-", "+"] | None = None,
     ) -> list[Node]:
-        '''Return the node closest to the given `node` of the specified
+        """Return the node closest to the given `node` of the specified
         type(s) in the specified direction. Please note that the direction is
         reversed if the given node's strand is '-'.
 
@@ -1339,53 +1389,53 @@ class SequenceRegion:
             strand: Only find nodes on the given strand. Can be `None` in
                 which case the strand is not used for filtering.
                 Default `None`.
-        '''
+        """
 
-        type_filter_func: Callable[[Node], bool] = lambda x: True
-        if node_types is not None:
-            if not isinstance(node_types, list):
-                node_types: list[str] = [node_types]
-            if strand is not None:
-                type_filter_func = (
-                    lambda x: x.type in node_types and x.strand == strand
-                )
-            else:
-                type_filter_func = lambda x: x.type in node_types  # noqa: E731
-        elif strand is not None:
-            type_filter_func = lambda x: x.strand == strand  # noqa: E731
+        allowed_types: list[str] | None = node_types
+        if allowed_types is not None and not isinstance(allowed_types, list):
+            allowed_types = [allowed_types]
+
+        def type_filter_func(x: Node) -> bool:
+            if allowed_types is not None and x.type not in allowed_types:
+                return False
+            if strand is not None and x.strand != strand:
+                return False
+            return True
 
         # Get a list of all nodes of the given type(s) in the sequence region,
         # sorted by the start cordinate.
-        if node.strand == '+':
+        if node.strand == "+":
             nodes: list[Node] = sorted(
                 [
-                    feature for feature in self.node_registry.values()
+                    feature
+                    for feature in self.node_registry.values()
                     if type_filter_func(feature) and feature.start >= node.end
-                    ],
-                key=lambda x: x.start
+                ],
+                key=lambda x: x.start,
             )
-        elif node.strand == '-':
+        elif node.strand == "-":
             nodes: list[Node] = sorted(
                 [
-                    feature for feature in self.node_registry.values()
+                    feature
+                    for feature in self.node_registry.values()
                     if type_filter_func(feature) and feature.end <= node.end
                 ],
-                key=lambda x: x.start
+                key=lambda x: x.start,
             )
 
-        if node.strand == '-':
+        if node.strand == "-":
             # NOTE: This works well if we don't have overlapping features. If
             # we do, then the behavior is somewhat undefined!
             pass
         found_nodes = []
-        if direction == 'forward' or direction == 'both':
-            idx_fwd: int = bisect.bisect_right(
-                nodes, node.end, key=lambda x: x.start)
+        if direction == "forward" or direction == "both":
+            idx_fwd: int = bisect.bisect_right(nodes, node.end, key=lambda x: x.start)
             if idx_fwd < len(nodes):  # No node found otherwise
                 found_nodes.append(nodes[idx_fwd])
-        if direction == 'backward' or direction == 'both':
+        if direction == "backward" or direction == "both":
             idx_back: int = bisect.bisect_left(
-                nodes[::-1], node.start, key=lambda x: x.end)
+                nodes[::-1], node.start, key=lambda x: x.end
+            )
             if idx_back < len(nodes):  # No node found otherwise
                 found_nodes.append(nodes[idx_back])
         return sorted(found_nodes, key=lambda x: abs(node.start - x.start))
@@ -1394,11 +1444,8 @@ class SequenceRegion:
         return max(feature.end for feature in self.node_registry.values())
 
     def __str__(self) -> str:
-        end = (
-            self.end if self.end is not None
-            else self._find_end_from_features()
-        )
-        return f'##sequence-region\t{self.name}\t{self.start}\t{end}'
+        end = self.end if self.end is not None else self._find_end_from_features()
+        return f"##sequence-region\t{self.name}\t{self.start}\t{end}"
 
     def nodes_of_type(
         self,
@@ -1429,14 +1476,13 @@ class SequenceRegion:
         if node_type is None:
             return list(self.node_registry.values())
         return [
-            node for node in self.node_registry.values()
-            if node.type == node_type.type
+            node for node in self.node_registry.values() if node.type == node_type.type
         ]
 
 
 def _read_fasta_file(filename: pathlib.Path | str) -> dict[str, Seq]:
     # Open and read the given FASTA file
-    with open(filename, 'r') as f:
+    with open(filename, "r") as f:
         txt: str = f.read()
     return _parse_fasta(txt)
 
@@ -1445,10 +1491,10 @@ def _parse_fasta(txt: str) -> dict[str, Seq]:
     # Parse a FASTA string into a dict with the keys as the contig names and
     # the values as the sequences.
     contigs: dict[str, Seq] = {}
-    fasta_splits: list[str] = re.split('>(.*)\n', txt)[1:]
+    fasta_splits: list[str] = re.split(">(.*)\n", txt)[1:]
     for i in range(0, len(fasta_splits), 2):
         name: str = fasta_splits[i].split()[0].strip()
-        contigs[name] = Seq(fasta_splits[i+1].replace('\n', ''))
+        contigs[name] = Seq(fasta_splits[i + 1].replace("\n", ""))
     return contigs
 
 
@@ -1467,7 +1513,7 @@ class GffFile:
         gff_file: str | None = None,
         fasta_file: str | None = None,
         postpone_validation: bool = True,
-        ignore_unknown_feature_types: bool = False
+        ignore_unknown_feature_types: bool = False,
     ) -> None:
         """Initialize a GFF file object.
 
@@ -1500,7 +1546,7 @@ class GffFile:
     def _generate_seqregs(self) -> dict[str, SequenceRegion]:
         # Generate empty sequence regions from the given contigs.
         return {
-            name: SequenceRegion(name, 1, len(sequence)+1, sequence)
+            name: SequenceRegion(name, 1, len(sequence) + 1, sequence)
             for name, sequence in self._contigs.items()
         }
 
@@ -1510,11 +1556,11 @@ class GffFile:
         GFF_lines: list[str] = []
 
         # Read GFF file line by line
-        with open(filename, 'r') as f:
+        with open(filename, "r") as f:
             f: TextIO
             # Read in header (until we encounter a line not starting with "##")
             for line in f:
-                if not line.startswith('##'):
+                if not line.startswith("##"):
                     break
                 header_lines.append(line)
 
@@ -1524,11 +1570,11 @@ class GffFile:
             for line_nr, line in enumerate(f):
                 # If we encounter a line starting with "##FASTA", stop reading
                 # GFF lines and treat the rest as a FASTA file.
-                if line.startswith('##FASTA'):
+                if line.startswith("##FASTA"):
                     read_fasta = True
                     break
                 # Ignore comments
-                if line.startswith('#'):
+                if line.startswith("#"):
                     continue
                 # Record line
                 GFF_lines.append((line_nr, line))
@@ -1537,8 +1583,8 @@ class GffFile:
                     # If we already read in an external FASTA, use that, but
                     # warn the user.
                     logger.warning(
-                        'External FASTA file provided, but GFF contains FASTA '
-                        'section. Using the external data.'
+                        "External FASTA file provided, but GFF contains FASTA "
+                        "section. Using the external data."
                     )
                 else:
                     # If the file has a FASTA portion at the end, use that.
@@ -1550,33 +1596,30 @@ class GffFile:
         # things, but we only use the sequence region info)
         # This is formatted this way: "##sequence-region <name> <start> <stop>"
         for line in header_lines:
-            split: list[str] = re.split(r'\s+', line)
-            if split[0] == '##sequence-region':
+            split: list[str] = re.split(r"\s+", line.strip())
+            if split[0] == "##sequence-region":
                 name: str
                 start: str
                 end: str
-                name, start, end = split[1:-1]
+                name, start, end = split[1:4]
                 if name in seqregs:
                     seqreg: SequenceRegion = seqregs[name]
                     seqreg_end = (
-                        seqreg.end if seqreg.end is not None
+                        seqreg.end
+                        if seqreg.end is not None
                         else seqreg._find_end_from_features()
                     )
-                    if (
-                        (int(start) != seqreg.start) or
-                        (int(end) != seqreg_end)
-                    ):
+                    if (int(start) != seqreg.start) or (int(end) != seqreg_end):
                         logger.warning(
-                            'FASTA and GFF disagree on start or end of '
-                            f'sequence region {name} - start {start} vs '
-                            f'{seqreg.start} and end {end} vs {seqreg_end}. '
-                            'Using the FASTA start and end from here on.'
+                            "FASTA and GFF disagree on start or end of "
+                            f"sequence region {name} - start {start} vs "
+                            f"{seqreg.start} and end {end} vs {seqreg_end}. "
+                            "Using the FASTA start and end from here on."
                         )
-                        seqreg.start = start
-                        seqreg.end = end
                 else:
                     seqregs[split[1]] = SequenceRegion(
-                        split[1], int(split[2]), int(split[3]), None)
+                        split[1], int(split[2]), int(split[3]), None
+                    )
 
         # Parse the body of the GFF
         for line_nr, line in GFF_lines:
@@ -1584,13 +1627,13 @@ class GffFile:
             # <sequence ID> <source> <type> <start> <end> <score> <strand> <phase> <attributes>. # noqa: E501
             # We split the line on whitespace, and make sure that we have nine
             # components
-            splits: list[str] = re.split(r'\s+', line[:-1])
+            splits: list[str] = re.split(r"\s+", line.rstrip("\r\n"))
             if len(splits) < 9:
-                raise ValueError(f'Malformatted line on line nr {line_nr}.')
+                raise ValueError(f"Malformatted line on line nr {line_nr}.")
             elif len(splits) > 9:
                 # We need to treat the last entry in a special way, because
                 # the attributes can contain whitespace.
-                last_entry: str = ' '.join(splits[8:])
+                last_entry: str = " ".join(splits[8:])
                 splits = list(splits[:8]) + [last_entry]
 
             _: str
@@ -1602,8 +1645,7 @@ class GffFile:
                 seqreg = seqregs[seq_id]
             except KeyError:
                 logger.warning(
-                    f'Unknown sequence region ID on line nr {line_nr}. '
-                    'Creating it.'
+                    f"Unknown sequence region ID on line nr {line_nr}. Creating it."
                 )
                 seqreg = SequenceRegion(seq_id, None, None)
                 seqregs[seq_id] = seqreg
@@ -1623,29 +1665,29 @@ class GffFile:
                 # This raises a StopIteration exception if it finds a node
                 # type it doesn't know.
                 node_type = next(
-                    subclass for subclass in Node.__subclasses__()
+                    subclass
+                    for subclass in Node.__subclasses__()
                     if subclass.type == entry_type
                 )
                 node_type(
-                    line_nr+1,
+                    line_nr + 1,
                     seqreg,
                     splits[1],
                     entry_type,
                     *splits[3:],
-                    extra_feature_type=extra_feature_type
+                    extra_feature_type=extra_feature_type,
                 )
             except StopIteration:
                 # Produce a GenericNode if instructed to ignore unknown
                 # feature types, otherwise raise an Exception.
                 if ignore_unknown_feature_types:
-                    GenericNode(line_nr+1, seqreg, *splits[1:])
+                    GenericNode(line_nr + 1, seqreg, *splits[1:])
                 else:
                     raise ValueError(
-                        f'Unknown feature type {entry_type} on line nr'
-                        f'{line_nr}.'
+                        f"Unknown feature type {entry_type} on line nr{line_nr}."
                     )
             except Exception:
-                raise Exception(f'Exception raised on line nr {line_nr}.')
+                raise Exception(f"Exception raised on line nr {line_nr}.")
 
         self.sequence_regions = seqregs
 
@@ -1662,6 +1704,7 @@ class GffFile:
         This needs to be run after `GFFFile.validate`, otherwise no issues
         have been populated.
         """
+
         def fix_issues_recursively(node) -> None:
             # Issues are fixed depth-first.
             for child in node.children:
@@ -1670,14 +1713,13 @@ class GffFile:
                 issue: Issue = node.issues[0]
                 del node.issues[0]
                 logger.debug(
-                    f'{issue.node.attributes["ID"]}: Fixing issue of type '
-                    f'{type(issue).__name__}'
+                    f"{issue.node.attributes['ID']}: Fixing issue of type "
+                    f"{type(issue).__name__}"
                 )
                 try:
                     issue.fix()
                 except NotImplementedError:
-                    logger.debug(
-                        f'{issue.node.attributes["ID"]}: Unable to fix.')
+                    logger.debug(f"{issue.node.attributes['ID']}: Unable to fix.")
 
         # Go through all sequence regions and run fixes.
         for seqreg in self.sequence_regions.values():
@@ -1688,8 +1730,7 @@ class GffFile:
                     except RevalidationNecessary:
                         # On a gene-level, revalidation after a fix might be
                         # necessary.
-                        logger.debug(
-                            f'{gene.attributes["ID"]}: Revalidating after fix')
+                        logger.debug(f"{gene.attributes['ID']}: Revalidating after fix")
                         gene._validate()
                         continue
                     break
@@ -1709,17 +1750,17 @@ class GffFile:
         """Return a report on issues found as a string."""
         issues: dict[str, list[Issue]] = self.gather_issues()
 
-        report: str = 'Issue summary:\n'
+        report: str = "Issue summary:\n"
         if len(issues) == 0:
-            report += 'No issues found.\n'
+            report += "No issues found.\n"
         else:
             for issue_type in sorted(issues):
-                report += f' * {issue_type}: {len(issues[issue_type])} found\n'
+                report += f" * {issue_type}: {len(issues[issue_type])} found\n"
 
             for issue_type in sorted(issues):
-                report += f'\n#### {issue_type} ####\n'
+                report += f"\n#### {issue_type} ####\n"
                 for issue in issues[issue_type]:
-                    report += str(issue) + '\n'
+                    report += str(issue) + "\n"
 
         return report
 
@@ -1729,9 +1770,9 @@ class GffFile:
         srnames_other: set[str] = set(gff.sequence_regions)
         if srnames_this.intersection(srnames_other):
             raise ValueError(
-                'Unable to merge because the given GffFile object contains '
-                'sequence region names that overlap with existing sequence '
-                'region names.'
+                "Unable to merge because the given GffFile object contains "
+                "sequence region names that overlap with existing sequence "
+                "region names."
             )
         self._contigs.update(gff._contigs)
         self.sequence_regions.update(gff.sequence_regions)
@@ -1747,32 +1788,31 @@ class GffFile:
 
     def _sequence_region_header(self, skip_empty_sequences=True) -> str:
         # Construct the header lines for all sequence regions
-        header: str = ''
+        header: str = ""
         for seqreg in self.sequence_regions.values():
             if skip_empty_sequences and (len(seqreg.node_registry) == 0):
                 continue
-            header += str(seqreg) + '\n'
+            header += str(seqreg) + "\n"
         return header
 
     def __str__(self) -> str:
         """Format and return the GFF file as a string."""
-        header: str = '''##gff-version    3
+        header: str = """##gff-version    3
 ##feature-ontology  so.obo
 ##attribute-ontology    gff3_attributes.obo
-'''
+"""
         header += self._sequence_region_header()
-        body: str = ''
-        for _, seqreg in sorted(
-            self.sequence_regions.items(), key=lambda x: x[0]
-        ):
+        body: str = ""
+        for _, seqreg in sorted(self.sequence_regions.items(), key=lambda x: x[0]):
             for feature in sorted(
                 (
-                    entry for entry in seqreg.node_registry.values()
+                    entry
+                    for entry in seqreg.node_registry.values()
                     if entry.toplevel and not entry.parents
                 ),
-                key=lambda x: int(x.start)
+                key=lambda x: int(x.start),
             ):
-                body += '###\n' + str(feature) + '\n'
+                body += "###\n" + str(feature) + "\n"
         return header + body
 
     def save(self, filename: str, include_sequences: bool = False):
@@ -1783,17 +1823,14 @@ class GffFile:
             include_sequences: Whether to append the sequences as a FASTA
                 portion (default `False)
         """
-        with open(filename, 'w') as f:
+        with open(filename, "w") as f:
             f.write(str(self))
             if include_sequences:
-                f.write('##FASTA\n')
+                f.write("##FASTA\n")
                 for seqreg in self.sequence_regions.values():
-                    if (
-                        (len(seqreg.node_registry) == 0) or
-                        (seqreg.sequence is None)
-                    ):
+                    if (len(seqreg.node_registry) == 0) or (seqreg.sequence is None):
                         continue
                     seq: str = str(seqreg.sequence)
-                    f.write(f'>{seqreg.name}\n')
-                    for i in range(0, len(seq)+1, 80):
-                        f.write(seq[i:i+80] + '\n')
+                    f.write(f">{seqreg.name}\n")
+                    for i in range(0, len(seq), 80):
+                        f.write(seq[i : i + 80] + "\n")
